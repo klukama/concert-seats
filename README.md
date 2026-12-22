@@ -82,6 +82,24 @@ The database schema comes from `packages/py/db/src/db/migrations/`; `run.sh` app
 start (`bunx nx run db:migrate` runs it manually). The Mistral CLI is **not** needed locally —
 `mistral dev` does the same orchestration and only matters if you later deploy to Mistral Cloud.
 
+### Windows via WSL2
+
+`run.sh` is a bash script, so on Windows you run it inside **WSL2** (a real Linux environment):
+
+1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) with the **WSL2
+   backend** (Settings → General → *Use the WSL 2 based engine*) and enable integration with your
+   distro (Settings → Resources → **WSL Integration**).
+2. In your WSL2 terminal (e.g. Ubuntu), install uv: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+3. Clone the repo **inside the Linux filesystem** (e.g. `~/concert-seats`, not `/mnt/c/...` —
+   file I/O is much faster there), then `./run.sh` as above.
+4. Open **http://localhost:3001** in your Windows browser — WSL2 forwards localhost ports to
+   Windows automatically. The Python virtual environment (`.venv`) is created and used
+   automatically by uv; you never activate anything manually.
+
+Phone testing from WSL2 depends on your Windows version's WSL networking mode (NAT vs. mirrored);
+`WEB_HOST=0.0.0.0 ./run.sh` plus the usual port forwarding may be needed. Running the app directly
+on macOS/Linux is the simplest option for phone testing.
+
 ## Tests
 
 ```bash
