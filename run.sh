@@ -89,6 +89,24 @@ stop_database() {
 
 install_if_needed() {
   if [ ! -d node_modules ] || [ ! -d .venv ]; then
+    # tools/install.sh downloads the pinned Bun with curl and unpacks it with unzip;
+    # kill_tree uses pgrep. Check before starting so the message names the fix.
+    local cmd pkg missing=""
+    for cmd in curl unzip pgrep; do
+      if ! command -v "$cmd" >/dev/null 2>&1; then
+        case "$cmd" in
+          pgrep) pkg=procps ;;
+          *) pkg="$cmd" ;;
+        esac
+        missing="$missing $pkg"
+      fi
+    done
+    if [ -n "$missing" ]; then
+      echo "Missing required tool(s):$missing" >&2
+      echo "Install them in this Linux/WSL terminal, e.g. on Ubuntu/Debian:" >&2
+      echo "  sudo apt update && sudo apt install -y$missing" >&2
+      exit 1
+    fi
     echo "First start: installing dependencies (downloads Bun and Python automatically)…"
     bash tools/install.sh
   fi
