@@ -1,0 +1,27 @@
+# Local Postgres for Concert Seats. Usually you don't run this directly: ./run.sh
+# starts the database, the API and the web app with one command.
+#
+#   docker compose up -d postgres   # just the database
+#   docker compose stop             # stop it (data stays in the concert-postgres volume)
+#
+# The app reads DATABASE_URL; its default (postgresql+asyncpg://postgres:postgres@
+# localhost:5432/postgres) matches this service, so no configuration is needed.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - concert-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  concert-postgres:

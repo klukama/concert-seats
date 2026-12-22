@@ -1,0 +1,257 @@
+{
+  "event": "Concert",
+  "sections": [
+    {
+      "id": "section-1",
+      "name": "Section 1",
+      "rows": [
+        {
+          "id": "1",
+          "blocks": [
+            {
+              "seats": 11
+            },
+            {
+              "aisle": true
+            },
+            {
+              "seats": 11
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "blocks": [
+            {
+              "seats": 11
+            },
+            {
+              "aisle": true
+            },
+            {
+              "seats": 11
+            }
+          ]
+        },
+        {
+          "id": "3",
+          "blocks": [
+            {
+              "seats": 11
+            },
+            {
+              "aisle": true
+            },
+            {
+              "seats": 11
+            }
+          ]
+        },
+        {
+          "id": "4",
+          "blocks": [
+            {
+              "seats": 11
+            },
+            {
+              "aisle": true
+            },
+            {
+              "seats": 11
+            }
+          ]
+        },
+        {
+          "id": "5",
+          "blocks": [
+            {
+              "seats": 11
+            },
+            {
+              "aisle": true
+            },
+            {
+              "seats": 11
+            }
+          ]
+        },
+        {
+          "id": "6",
+          "blocks": [
+            {
+              "seats": 11
+            },
+            {
+              "aisle": true
+            },
+            {
+              "seats": 11
+            }
+          ]
+        },
+        {
+          "id": "7",
+          "blocks": [
+            {
+              "seats": 11
+            },
+            {
+              "aisle": true
+            },
+            {
+              "seats": 11
+            }
+          ]
+        },
+        {
+          "id": "8",
+          "blocks": [
+            {
+              "seats": 11
+            },
+            {
+              "aisle": true
+            },
+            {
+              "seats": 11
+            }
+          ]
+        },
+        {
+          "id": "9",
+          "blocks": [
+            {
+              "seats": 11
+            },
+            {
+              "aisle": true
+            },
+            {
+              "seats": 11
+            }
+          ]
+        },
+        {
+          "id": "10",
+          "blocks": [
+            {
+              "seats": 17
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "section-2",
+      "name": "Section 2",
+      "rows": [
+        {
+          "id": "1",
+          "blocks": [
+            {
+              "seats": 5
+            },
+            {
+              "aisle": true
+            },
+            {
+              "seats": 5
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "blocks": [
+            {
+              "seats": 5
+            },
+            {
+              "aisle": true
+            },
+            {
+              "seats": 5
+            }
+          ]
+        },
+        {
+          "id": "3",
+          "blocks": [
+            {
+              "seats": 5
+            },
+            {
+              "aisle": true
+            },
+            {
+              "seats": 5
+            }
+          ]
+        },
+        {
+          "id": "4",
+          "blocks": [
+            {
+              "seats": 5
+            },
+            {
+              "aisle": true
+            },
+            {
+              "seats": 5
+            }
+          ]
+        },
+        {
+          "id": "5",
+          "blocks": [
+            {
+              "seats": 5
+            },
+            {
+              "aisle": true
+            },
+            {
+              "seats": 5
+            }
+          ]
+        },
+        {
+          "id": "6",
+          "blocks": [
+            {
+              "seats": 5
+            },
+            {
+              "aisle": true
+            },
+            {
+              "seats": 5
+            }
+          ]
+        },
+        {
+          "id": "7",
+          "blocks": [
+            {
+              "seats": 5
+            },
+            {
+              "aisle": true
+            },
+            {
+              "access_aisle": true
+            }
+          ]
+        },
+        {
+          "id": "8",
+          "blocks": [
+            {
+              "seats": 10
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
