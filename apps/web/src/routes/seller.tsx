@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   cancelReservation,
@@ -35,6 +35,7 @@ const SellerPage = () => {
   const [editSellerName, setEditSellerName] = useState("");
   const [editCustomerName, setEditCustomerName] = useState("");
   const [editTickets, setEditTickets] = useState<Record<string, string>>({});
+  const formRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search).get("passcode");
@@ -201,7 +202,9 @@ const SellerPage = () => {
   const reservations = reservationsQuery.data ?? [];
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4">
+    <main
+      className={`mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 ${selected.size > 0 ? "pb-28" : ""}`}
+    >
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">Sell tickets</h1>
         <nav className="flex gap-3 text-sm">
@@ -238,7 +241,10 @@ const SellerPage = () => {
         )}
       </section>
 
-      <section className="flex flex-col gap-3 rounded border border-gray-300 p-4">
+      <section
+        ref={formRef}
+        className="flex scroll-mt-4 flex-col gap-3 rounded border border-gray-300 p-4"
+      >
         <h2 className="text-lg font-semibold">2. Enter the sale once</h2>
         <label className="flex flex-col gap-1 text-sm">
           Your name (seller)
@@ -262,8 +268,11 @@ const SellerPage = () => {
           <div className="flex flex-col gap-2">
             <h3 className="text-sm font-medium">Ticket number for each seat</h3>
             {[...selected].map((seatId) => (
-              <label key={seatId} className="flex items-center gap-2 text-sm">
-                <span className="w-32 flex-none">{seatId}</span>
+              <label
+                key={seatId}
+                className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:gap-2"
+              >
+                <span className="flex-none text-xs text-gray-600 sm:w-32 sm:text-sm">{seatId}</span>
                 <input
                   value={tickets[seatId] ?? ""}
                   onChange={(event) =>
@@ -311,8 +320,13 @@ const SellerPage = () => {
                   />
                 </label>
                 {reservation.seats.map((seat) => (
-                  <label key={seat.seat_id} className="flex items-center gap-2 text-sm">
-                    <span className="w-32 flex-none">{seat.seat_id}</span>
+                  <label
+                    key={seat.seat_id}
+                    className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:gap-2"
+                  >
+                    <span className="flex-none text-xs text-gray-600 sm:w-32 sm:text-sm">
+                      {seat.seat_id}
+                    </span>
                     <input
                       value={editTickets[seat.seat_id] ?? ""}
                       onChange={(event) =>
@@ -386,6 +400,37 @@ const SellerPage = () => {
           </article>
         ))}
       </section>
+
+      {selected.size > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-gray-300 bg-white p-3 shadow-lg">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
+            <span className="text-sm font-medium">
+              {selected.size} seat{selected.size === 1 ? "" : "s"} selected
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelected(new Set());
+                  setTickets({});
+                }}
+                className="rounded border border-gray-400 px-3 py-2 text-sm"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+                }
+                className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white"
+              >
+                Enter sale details ↓
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 };
