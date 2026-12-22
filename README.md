@@ -89,7 +89,10 @@ start (`bunx nx run db:migrate` runs it manually). The Mistral CLI is **not** ne
 1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) with the **WSL2
    backend** (Settings → General → *Use the WSL 2 based engine*) and enable integration with your
    distro (Settings → Resources → **WSL Integration**).
-2. In your WSL2 terminal (e.g. Ubuntu), install uv: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+2. In your WSL2 terminal (e.g. Ubuntu), install uv **inside WSL** (not on the Windows side):
+   `curl -LsSf https://astral.sh/uv/install.sh | sh`, then `source $HOME/.local/bin/env` (or
+   restart the terminal) and check `uv --version` prints a version. `run.sh` also picks up uv
+   from `~/.local/bin` automatically if it is installed but not on PATH.
 3. Clone the repo **inside the Linux filesystem** (e.g. `~/concert-seats`, not `/mnt/c/...` —
    file I/O is much faster there), then `./run.sh` as above.
 4. Open **http://localhost:3001** in your Windows browser — WSL2 forwards localhost ports to

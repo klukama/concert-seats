@@ -25,6 +25,24 @@ random_code() { od -An -N4 -tx1 /dev/urandom | tr -d ' \n'; }
 
 env_value() { grep -E "^$1=" .env 2>/dev/null | head -1 | cut -d= -f2- | tr -d '"' || true; }
 
+ensure_uv() {
+  command -v uv >/dev/null 2>&1 && return 0
+  # The uv installer drops uv into ~/.local/bin (or ~/.cargo/bin) without always
+  # updating PATH — pick it up from there before giving up.
+  local dir
+  for dir in "$HOME/.local/bin" "$HOME/.cargo/bin"; do
+    if [ -x "$dir/uv" ]; then
+      export PATH="$dir:$PATH"
+      return 0
+    fi
+  done
+  echo "uv is required but was not found." >&2
+  echo "Install it inside this Linux/WSL terminal (not on the Windows side):" >&2
+  echo "  curl -LsSf https://astral.sh/uv/install.sh | sh" >&2
+  echo "  source \$HOME/.local/bin/env    # or restart the terminal, then: uv --version" >&2
+  exit 1
+}
+
 ensure_env() {
   if [ ! -f .env ]; then
     local seller_one seller_two admin_code
@@ -54,6 +72,8 @@ start_database() {
   if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then
     echo "Docker with the compose plugin is required for the local Postgres" >&2
     echo "(or set DATABASE_URL in .env to use your own database)." >&2
+    echo "On Windows/WSL2: enable Docker Desktop → Settings → Resources → WSL Integration" >&2
+    echo "for your distro, so the docker command is available inside this terminal." >&2
     exit 1
   fi
   echo "Starting Postgres via Docker…"
@@ -69,10 +89,6 @@ stop_database() {
 
 install_if_needed() {
   if [ ! -d node_modules ] || [ ! -d .venv ]; then
-    if ! command -v uv >/dev/null 2>&1; then
-      echo "uv is required (https://docs.astral.sh/uv/) — install it and re-run ./run.sh." >&2
-      exit 1
-    fi
     echo "First start: installing dependencies (downloads Bun and Python automatically)…"
     bash tools/install.sh
   fi
@@ -175,6 +191,7 @@ cleanup() {
 case "${1:-start}" in
   start)
     ensure_env
+    ensure_uv
     start_database
     install_if_needed
     ensure_bun_on_path
