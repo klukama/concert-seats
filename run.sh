@@ -124,19 +124,24 @@ install_if_needed() {
 }
 
 ensure_bun_on_path() {
-  command -v bun >/dev/null 2>&1 && return 0
-  # tools/install.sh caches the pinned bun here but only puts it on PATH for its own run.
+  # Always run the SAME bun that tools/install.sh installed dependencies with: the
+  # pinned version from package.json, cached by the installer. A different system
+  # bun can mis-resolve workspace binaries (e.g. 'command not found: vp').
   local required home
   required="$(sed -n 's/.*"packageManager"[[:space:]]*:[[:space:]]*"\(bun@[0-9][0-9.]*\)".*/\1/p' package.json | head -n1)"
   required="${required#bun@}"
   home="${XDG_CACHE_HOME:-$HOME/.cache}/mistral/bun/$required/bin"
   if [ -n "$required" ] && [ -x "$home/bun" ]; then
     export PATH="$home:$PATH"
-  else
-    echo "bun is required and was not found. Install it (https://bun.com/docs/installation)" >&2
-    echo "or delete node_modules and .venv so ./run.sh reinstalls everything." >&2
-    exit 1
+    return 0
   fi
+  if command -v bun >/dev/null 2>&1 && [ "$(bun --version 2>/dev/null)" = "$required" ]; then
+    return 0
+  fi
+  echo "bun $required is required (package.json packageManager) but was not found." >&2
+  echo "Run 'bash tools/install.sh' once to download it, or install it:" >&2
+  echo "  https://bun.com/docs/installation" >&2
+  exit 1
 }
 
 start_api() {
@@ -150,6 +155,14 @@ start_api() {
 start_web() {
   echo "Starting the web app on port $WEB_PORT…"
   cd apps/web
+  if [ ! -e node_modules/.bin/vp ] && [ ! -e ../../node_modules/.bin/vp ]; then
+    echo "The web dev binary (vp) is missing from node_modules — the install may be incomplete." >&2
+    echo "Fix: ./run.sh stop, then: rm -rf node_modules apps/web/node_modules && ./run.sh" >&2
+    exit 1
+  fi
+  # Put workspace binaries on PATH explicitly so 'vp' resolves no matter how bun
+  # runs the package script.
+  export PATH="$PWD/node_modules/.bin:$PWD/../../node_modules/.bin:$PATH"
   PORT="$WEB_PORT" BACKEND_PORT="$API_PORT" \
     bun run dev --host "$WEB_HOST" > "../../$LOG_DIR/web.log" 2>&1 &
   echo $! > "../../$LOG_DIR/web.pid"
