@@ -58,3 +58,4 @@ coverage.xml
 # Agent scratch files and playwright-cli output (snapshots, console logs; written where it runs)
 .scratch/
 .playwright-cli/
+.run/

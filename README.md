@@ -53,35 +53,34 @@ file changes, so an edit appears on the next request — no restart, no migratio
   flagged in the admin overview and the CSV (`seat_in_config=false`). Prefer adding seats, or
   cancel the affected reservations first.
 
-## Setup on your machine
+## Setup on your machine — one command
 
-Prerequisites: [Docker](https://www.docker.com/) (for the local Postgres) and the
-[Mistral CLI](https://docs.mistral.ai/mistral-studio/mistral-cli) (`mistral`).
+Prerequisites: [Docker](https://www.docker.com/) (for Postgres) and
+[uv](https://docs.astral.sh/uv/) (for Python). Bun and Python itself are downloaded automatically.
 
-1. Clone the repo and install everything:
-   ```bash
-   bun run install-all
-   ```
-2. Set the passcodes in the repo-root `.env` (this file is gitignored — never commit it):
-   ```env
-   APP_NAME=Concert Seats
-   SELLER_PASSCODES=choose-one,choose-another
-   ADMIN_PASSCODE=choose-a-different-one
-   ```
-   `SELLER_PASSCODES` is comma-separated: hand one out per seller (or per group of sellers) and
-   print their QR codes from the admin page. Blank passcodes fail closed — nobody can sign in
-   until you set them.
-3. Edit `event.config.json` to match your real venue, and set `"event"` to your concert's name.
-4. Start the app:
-   ```bash
-   mistral dev
-   ```
-   This starts Postgres in Docker, applies the database migration, and serves the web app and API.
-   Open the printed local URL. To try it on a phone, open the same URL from the phone while both
-   are on the same Wi-Fi (the dev server may need `--host` to accept LAN connections).
+```bash
+./run.sh
+```
 
-The first run creates the database schema from `packages/py/db/src/db/migrations/`. To apply
-migrations manually: `bunx nx run db:migrate`.
+The first run creates a repo-root `.env` with **random seller/admin passcodes** (printed at
+startup), installs dependencies, applies the database migration, and starts the API and web app.
+Then open **http://localhost:3001**. Press **Ctrl-C** to stop everything; `./run.sh stop` cleans up
+leftovers from a previous run.
+
+- **Passcodes**: edit `.env` (`SELLER_PASSCODES` is comma-separated, `ADMIN_PASSCODE` separate;
+  the file is gitignored — never commit it). Hand one seller code to each seller (or group) and
+  print their QR codes from the admin page. Blank passcodes fail closed — nobody can sign in
+  until you set them.
+- **Venue**: edit `event.config.json` and set `"event"` to your concert's name (see below).
+- **Phones on the same Wi-Fi**: `WEB_HOST=0.0.0.0 ./run.sh`, then open
+  `http://<your-computer's-LAN-IP>:3001` on the phone.
+- **Your own Postgres instead of Docker**: set `DATABASE_URL` in `.env` or the environment;
+  `run.sh` then skips Docker entirely.
+- **Ports**: `API_PORT` / `WEB_PORT` environment variables (defaults 3000 / 3001).
+
+The database schema comes from `packages/py/db/src/db/migrations/`; `run.sh` applies it on every
+start (`bunx nx run db:migrate` runs it manually). The Mistral CLI is **not** needed locally —
+`mistral dev` does the same orchestration and only matters if you later deploy to Mistral Cloud.
 
 ## Tests
 
