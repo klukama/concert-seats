@@ -82,7 +82,7 @@ leftovers from a previous run.
 - **Ports**: `API_PORT` / `WEB_PORT` environment variables (defaults 3000 / 3001).
 
 The database schema comes from `packages/py/db/src/db/migrations/`; `run.sh` applies it on every
-start (`bunx nx run db:migrate` runs it manually). The Mistral CLI is **not** needed locally —
+start (`bash tools/db.sh migrate` runs it manually). The Mistral CLI is **not** needed locally —
 `mistral dev` does the same orchestration and only matters if you later deploy to Mistral Cloud.
 
 ### Windows via WSL2

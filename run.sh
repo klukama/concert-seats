@@ -228,7 +228,9 @@ case "${1:-start}" in
     echo "Generating the typed API client…"
     bash tools/gen-types.sh
     echo "Applying database migrations…"
-    bunx nx run db:migrate
+    # Direct script call, not `bunx nx run db:migrate`: NX's native modules are
+    # fragile under some Bun/Node combinations, and this target is a thin wrapper.
+    bash tools/db.sh migrate
     start_api
     start_web
     trap cleanup INT TERM
