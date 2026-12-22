@@ -43,6 +43,17 @@ ensure_uv() {
   exit 1
 }
 
+ensure_node() {
+  command -v node >/dev/null 2>&1 && return 0
+  echo "Node.js is required — the web dev server and the API client generator run on it" >&2
+  echo "(the project uses Node 26, see deploy/docker/Dockerfile.web)." >&2
+  echo "On Ubuntu/Debian in WSL:" >&2
+  echo "  curl -fsSL https://deb.nodesource.com/setup_26.x | sudo -E bash -" >&2
+  echo "  sudo apt install -y nodejs" >&2
+  echo "or with nvm: nvm install 26" >&2
+  exit 1
+}
+
 ensure_env() {
   if [ ! -f .env ]; then
     local seller_one seller_two admin_code
@@ -210,9 +221,12 @@ case "${1:-start}" in
   start)
     ensure_env
     ensure_uv
+    ensure_node
     start_database
     install_if_needed
     ensure_bun_on_path
+    echo "Generating the typed API client…"
+    bash tools/gen-types.sh
     echo "Applying database migrations…"
     bunx nx run db:migrate
     start_api

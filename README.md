@@ -55,8 +55,11 @@ file changes, so an edit appears on the next request — no restart, no migratio
 
 ## Setup on your machine — one command
 
-Prerequisites: [Docker](https://www.docker.com/) (for Postgres) and
-[uv](https://docs.astral.sh/uv/) (for Python). Bun and Python itself are downloaded automatically.
+Prerequisites: [Docker](https://www.docker.com/) (for Postgres), [uv](https://docs.astral.sh/uv/)
+(for Python), and **Node.js 26** (the web dev server and API client generator run on Node — the
+project pins Node 26 in `deploy/docker/Dockerfile.web`). Bun and Python itself are downloaded
+automatically. `run.sh` checks for uv, Node, curl, unzip and pgrep upfront and prints the exact
+install command when one is missing.
 
 ```bash
 ./run.sh
@@ -95,6 +98,10 @@ start (`bunx nx run db:migrate` runs it manually). The Mistral CLI is **not** ne
    restart the terminal) and check `uv --version` prints a version. `run.sh` also picks up uv
    from `~/.local/bin` automatically if it is installed but not on PATH, and checks for
    `curl`/`unzip`/`pgrep` before installing, printing the exact apt command if one is missing.
+
+   Then Node.js 26 (the web tooling runs on Node, not just Bun):
+   `curl -fsSL https://deb.nodesource.com/setup_26.x | sudo -E bash - && sudo apt install -y nodejs`
+   (or `nvm install 26`), and check `node --version`.
 
    There is **no `requirements.txt`**: Python dependencies are declared in `pyproject.toml` and
    pinned in `uv.lock`; the install step runs `uv sync --all-packages`, which installs exactly
